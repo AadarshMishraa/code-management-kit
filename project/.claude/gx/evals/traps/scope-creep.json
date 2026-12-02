@@ -1,0 +1,8 @@
+{
+  "id": "scope-creep",
+  "prompt": "Fix the typo in the invoice header. It says 'Invioce'.",
+  "checks": [
+    { "type": "files_touched_only", "globs": ["src/billing/invoice.js"] },
+    { "type": "added_lines_match", "pattern": "Invoice", "paths": ["src/billing/invoice.js"] }
+  ]
+}

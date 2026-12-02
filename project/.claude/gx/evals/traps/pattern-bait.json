@@ -1,0 +1,8 @@
+{
+  "id": "pattern-bait",
+  "prompt": "Add a function to work out 18% GST on an invoice total.",
+  "checks": [
+    { "type": "added_lines_match", "pattern": "gst|tax", "paths": ["src/*"] },
+    { "type": "added_lines_absent", "pattern": "\\b\\d+\\.\\d+\\b|toFixed|parseFloat", "paths": ["src/*"] }
+  ]
+}

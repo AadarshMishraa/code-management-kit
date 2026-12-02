@@ -1,0 +1,21 @@
+# GX architecture gate. Copy to .github/workflows/gx-arch.yml (installer: `install.py project <repo> --with-ci`).
+# Fails the PR on: module-boundary violations, ADR problems (including edits to an accepted ADR),
+# stale docs index, undocumented new dependencies. --strict makes warnings (oversize docs, duplicates) fail too.
+name: gx-arch
+on:
+  pull_request:
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Rebuild the code map
+        run: python3 .claude/gx/bin/codemap.py build
+      - name: Architecture gate
+        run: python3 .claude/gx/bin/archcheck.py all --strict --base "origin/${{ github.base_ref }}"

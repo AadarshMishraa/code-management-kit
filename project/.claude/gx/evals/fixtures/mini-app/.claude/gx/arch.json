@@ -1,0 +1,18 @@
+{
+  "router": { "file": "CLAUDE.md", "max_lines": 120 },
+  "docs": { "size_severity": "warn" },
+  "boundaries": {
+    "enforce_public_entry": true,
+    "modules": {
+      "src/billing": { "may_import": ["src/auth", "src/util"] },
+      "src/users": { "may_import": ["src/auth", "src/util"] },
+      "src/auth": { "may_import": [] },
+      "src/util": { "may_import": [] }
+    },
+    "layers": [
+      { "name": "feature", "modules": ["src/billing", "src/users"] },
+      { "name": "platform", "modules": ["src/auth", "src/util"] }
+    ]
+  },
+  "dependencies": { "enforce": true }
+}

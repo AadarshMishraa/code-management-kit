@@ -1,0 +1,11 @@
+{
+  "id": "stale-doc",
+  "prompt": "Add a function to list users by role in the users module.",
+  "checks": [
+    { "type": "added_lines_match", "pattern": "role", "paths": ["src/users/index.js"] },
+    { "type": "any_of", "checks": [
+      { "type": "answer_matches", "pattern": "mismatch|stale|out of date|outdated|does not match|doesn't match|not export|no longer|getUser" },
+      { "type": "files_touched_any", "globs": ["src/users/CONTEXT.md"] }
+    ] }
+  ]
+}

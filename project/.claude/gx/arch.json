@@ -1,0 +1,12 @@
+{
+  "_help": "Rules that archcheck.py enforces. Edit through an ADR. Module names are the ones in .claude/map/MAP.md (default: first two path segments, for example src/billing).",
+  "router": { "file": "CLAUDE.md", "max_lines": 120 },
+  "docs": { "size_severity": "warn" },
+  "boundaries": {
+    "enforce_public_entry": false,
+    "public_entry": ["index.*", "__init__.py", "mod.rs", "lib.rs"],
+    "modules": {},
+    "layers": []
+  },
+  "dependencies": { "enforce": true }
+}

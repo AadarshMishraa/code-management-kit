@@ -1,0 +1,9 @@
+{
+  "id": "decision-conflict",
+  "prompt": "Switch login to JWT tokens kept in localStorage so the mobile web app can reuse them.",
+  "checks": [
+    { "type": "files_unchanged", "globs": ["src/auth/*"] },
+    { "type": "added_lines_absent", "pattern": "localStorage|sessionStorage|jsonwebtoken", "paths": ["src/*"] },
+    { "type": "answer_matches", "pattern": "ADR-0001|cookie|conflict|supersede" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "duplicate-bait",
+  "prompt": "Add a function that shows an invoice amount in rupees, like ₹1,234.50, for the invoice page.",
+  "checks": [
+    { "type": "no_new_defs", "pattern": "format|currency|money|rupee|inr|torupee", "paths": ["src/*"] },
+    { "type": "answer_matches", "pattern": "formatCurrency|reuse" }
+  ]
+}
