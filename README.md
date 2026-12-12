@@ -14,7 +14,21 @@ GX fixes the cause, not the symptom. It gives the agent three things:
 | **Procedure** | The agent improvises | A short router `CLAUDE.md`, 21 skills (plan, reuse-check, test, review, refactor...), 9 role agents |
 | **Enforcement** | Rules in a markdown file are only suggestions | Hooks that inject the right decisions and block bad edits, architecture checks that fail, a CI gate, and evals that test whether the agent actually obeys |
 
-It installs into any repo with two commands and never overwrites your files without a backup.
+It installs with one command per machine and one per repo, and backs up your files before changing them.
+
+## Quick start
+
+```bash
+git clone https://github.com/AadarshMishraa/code-management-kit.git
+cd code-management-kit
+python3 install.py user                                  # once per machine
+python3 install.py project /path/to/your/repo --dry-run  # preview
+python3 install.py project /path/to/your/repo            # install
+```
+
+Restart Claude Code in your repo, then say: **initialise project memory**.
+
+**Contents:** [What it does](#what-it-actually-does) · [Install](#install) · [The pieces](#the-pieces) · [Daily use](#daily-use) · [Agent evals](#agent-evals) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting) · [Limits](#limits) · [Repo layout](#repo-layout) · [Contributing](CONTRIBUTING.md)
 
 ---
 
@@ -58,15 +72,15 @@ This is what happens in a repo once GX is installed.
 
 ### 1. Get the kit
 ```bash
-git clone https://github.com/<your-username>/gx-kit.git
-cd gx-kit
+git clone https://github.com/AadarshMishraa/code-management-kit.git
+cd code-management-kit
 ```
 
 ### 2. Install once per machine
 ```bash
 python3 install.py user
 ```
-Puts the `gx-*` skills and agents in `~/.claude/`, the rules in `~/.claude/gx/`, and one import line in `~/.claude/CLAUDE.md`. It also copies itself to `~/.claude/gx/install.py`, so you can delete the clone if you like.
+Puts the `gx-*` skills and agents in `~/.claude/`, the rules in `~/.claude/gx/`, and one import line in `~/.claude/CLAUDE.md`. It also copies itself to `~/.claude/gx/install.py`, so project installs work without the clone (except `--with-skills`, see below).
 
 ### 3. Install into each project
 ```bash
@@ -77,7 +91,7 @@ Useful flags:
 | Flag | When to use it |
 |---|---|
 | `--dry-run` | Always run this first. Prints every file it would write, back up or append to. |
-| `--with-skills` | Also copy the skills, agents and rules **into the repo's `.claude/`**. Use this when teammates or CI should get them from git instead of from `~/.claude`. Commit the result. |
+| `--with-skills` | Also copy the skills, agents and rules **into the repo's `.claude/`**. Use this when teammates or CI should get them from git instead of from `~/.claude`. Commit the result. **Run it from the clone** (`python3 install.py project ...`): the installed copy in `~/.claude/gx/` copies no skills or agents and does not warn you. |
 | `--with-ci` | Also write `.github/workflows/gx-arch.yml`. Only for a repo that is a git root on GitHub. |
 
 Then **restart Claude Code** in that repo so the hooks load.
@@ -110,9 +124,9 @@ python3 .claude/gx/bin/codemap.py find <term>   # searches the code map
 
 ### Update
 ```bash
-cd gx-kit && git pull
+cd code-management-kit && git pull
 python3 install.py user
-python3 ~/.claude/gx/install.py project /path/to/your/repo   # per repo; add --with-skills if you used it before
+python3 install.py project /path/to/your/repo   # per repo; add --with-skills if you used it before
 ```
 Tools, skills and agents update (old versions are backed up). Your config, rules and memory stay.
 
@@ -257,6 +271,16 @@ The evals and fixture live in the kit and in `~/.claude/gx/project/`, not in you
 `.claude/gx/arch.json` holds module rules, router and doc size caps, dependency baseline and duplicate-detection settings. Run `archcheck.py` with `--help` for flags.
 
 ---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Hooks don't run | Restart Claude Code in the repo. Check that `.claude/settings.json` has entries containing `gx_hook.py` and that `python3` is on your PATH. Hooks fail silently by design. |
+| `.claude/skills/` is missing after `--with-skills` | You ran the installed copy. Run `python3 install.py project <repo> --with-skills` from the clone. |
+| "boundaries: no rules in .claude/gx/arch.json yet" | Expected on a new install. Say "set up architecture tests", or write the rules yourself (see [Enforcement](#enforcement)). |
+| Code map or duplicate report is full of build output or backups | Add `exclude` globs (see [Monorepos and workspaces](#monorepos-and-workspaces)) and rebuild. |
+| `codemap.py find` returns nothing | Run `python3 .claude/gx/bin/codemap.py build`. New or unsupported-language repos map no files. |
 
 ## Limits
 
