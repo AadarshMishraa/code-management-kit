@@ -80,7 +80,7 @@ cd code-management-kit
 ```bash
 python3 install.py user
 ```
-Puts the `gx-*` skills and agents in `~/.claude/`, the rules in `~/.claude/gx/`, and one import line in `~/.claude/CLAUDE.md`. It also copies itself to `~/.claude/gx/install.py`, so project installs work without the clone (except `--with-skills`, see below).
+Puts the `gx-*` skills and agents in `~/.claude/`, the rules in `~/.claude/gx/`, and one import line in `~/.claude/CLAUDE.md`. It also copies itself to `~/.claude/gx/install.py`, so project installs work without the clone.
 
 ### 3. Install into each project
 ```bash
@@ -91,7 +91,7 @@ Useful flags:
 | Flag | When to use it |
 |---|---|
 | `--dry-run` | Always run this first. Prints every file it would write, back up or append to. |
-| `--with-skills` | Also copy the skills, agents and rules **into the repo's `.claude/`**. Use this when teammates or CI should get them from git instead of from `~/.claude`. Commit the result. **Run it from the clone** (`python3 install.py project ...`): the installed copy in `~/.claude/gx/` copies no skills or agents and does not warn you. |
+| `--with-skills` | Also copy the skills, agents and rules **into the repo's `.claude/`**. Use this when teammates or CI should get them from git instead of from `~/.claude`. Commit the result. |
 | `--with-ci` | Also write `.github/workflows/gx-arch.yml`. Only for a repo that is a git root on GitHub. |
 
 Then **restart Claude Code** in that repo so the hooks load.
@@ -277,7 +277,7 @@ The evals and fixture live in the kit and in `~/.claude/gx/project/`, not in you
 | Symptom | Fix |
 |---|---|
 | Hooks don't run | Restart Claude Code in the repo. Check that `.claude/settings.json` has entries containing `gx_hook.py` and that `python3` is on your PATH. Hooks fail silently by design. |
-| `.claude/skills/` is missing after `--with-skills` | You ran the installed copy. Run `python3 install.py project <repo> --with-skills` from the clone. |
+| `--with-skills: no skills found` | Your machine install is from an older version. Run `git pull` in the clone, then `python3 install.py user`. |
 | "boundaries: no rules in .claude/gx/arch.json yet" | Expected on a new install. Say "set up architecture tests", or write the rules yourself (see [Enforcement](#enforcement)). |
 | Code map or duplicate report is full of build output or backups | Add `exclude` globs (see [Monorepos and workspaces](#monorepos-and-workspaces)) and rebuild. |
 | `codemap.py find` returns nothing | Run `python3 .claude/gx/bin/codemap.py build`. New or unsupported-language repos map no files. |

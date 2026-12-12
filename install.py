@@ -129,6 +129,8 @@ def install_user():
     copy_tree(os.path.join(KIT, "user", "agents"), os.path.join(HOME_CLAUDE, "agents"))
     copy_tree(os.path.join(KIT, "user", "gx"), os.path.join(HOME_CLAUDE, "gx"))
     copy_tree(os.path.join(KIT, "project"), os.path.join(HOME_CLAUDE, "gx", "project"))
+    # the installed copy of this script needs these as its source for `project --with-skills`
+    copy_tree(os.path.join(KIT, "user"), os.path.join(HOME_CLAUDE, "gx", "user"))
     say("write ~/.claude/gx/install.py (so `python3 ~/.claude/gx/install.py project <repo>` works anywhere)")
     if not DRY and os.path.abspath(__file__) != os.path.join(HOME_CLAUDE, "gx", "install.py"):
         shutil.copy2(__file__, os.path.join(HOME_CLAUDE, "gx", "install.py"))
@@ -168,6 +170,9 @@ def install_project(repo):
     repo = os.path.abspath(os.path.expanduser(repo))
     if not os.path.isdir(repo):
         sys.exit(f"not a directory: {repo}")
+    if WITH_SKILLS and not os.path.isdir(os.path.join(KIT, "user", "skills")):
+        sys.exit(f"--with-skills: no skills found in {os.path.join(KIT, 'user')}. "
+                 "Run `python3 install.py user` from a fresh clone of the kit, then retry.")
     src = os.path.join(KIT, "project", ".claude")
     dst = os.path.join(repo, ".claude")
     copy_tree(os.path.join(src, "gx", "bin"), os.path.join(dst, "gx", "bin"))
